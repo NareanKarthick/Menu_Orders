@@ -3,8 +3,25 @@ from langgraph.graph import StateGraph
 from dotenv import load_dotenv
 from typing import TypedDict
 from langchain.chat_models import init_chat_model
-from langchain.chat_models import ChatOpenAI
 load_dotenv()
+
+
+def unavoidable(sentence,word):
+    positions = []
+    start = 0
+
+    while True:
+        index = sentence.find(word, start)
+        if index == -1:
+            break
+        positions.append(index)
+        start = index + 1
+
+    after = sentence[positions[-1] + len(word):]
+    print("After:", after.strip())
+    answer = after.strip()
+    return answer
+
 
 api_token = os.getenv("HUGGINGFACEHUB_API_TOKEN")
 
@@ -30,9 +47,18 @@ class ChatState(TypedDict):
 # Node function
 def chatbot_node(state: ChatState):
     user_msg = state["message"]
-    
-    reply = llm.invoke(user_msg)
-    
+    print(user_msg)
+    prompt = """<|system|>
+    You are a helpful annapoorana restaurant server assistant.
+    </s>
+    <|user|>
+    {}
+    </s>
+    <|assistant|>""".format(user_msg)
+    print(prompt)
+    reply = llm.invoke(prompt)
+    print(reply)
+    unavoidable(reply.content,'<|assistant|>')
     return {"response": reply.content}
 
 # Build graph

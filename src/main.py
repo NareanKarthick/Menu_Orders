@@ -3,7 +3,7 @@ from fastapi.templating import Jinja2Templates
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import HTMLResponse
 from new2 import app_graph
-print(app_graph)
+#print(app_graph)
 app = FastAPI()
 
 # Static files (CSS, JS)
@@ -24,7 +24,7 @@ async def websocket_endpoint(websocket: WebSocket):
         result = app_graph.invoke({
             "message": data
         })
-
+        print(result)
         reply = result["response"]
         #reply = f"Echo: {data}"
         await websocket.send_text(reply)
